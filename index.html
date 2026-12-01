@@ -107,7 +107,7 @@ details.card>summary{padding:16px}details.card>.body{padding:0 16px 16px}
 <div class="toast" id="toast" role="status"></div>
 <script>
 'use strict';
-const VERSAO='2026.12.01-1';
+const VERSAO='2026.12.01-2';
 const K={data:'hub_data',enc:'hub_enc',lock:'hub_lock',gd:'hub_gd',gt:'hub_gt',theme:'hub_theme',base:'hub_base',tab:'hub_tab',gtry:'hub_gtry',key:'hub_k',discogs:'hub_discogs',eye:'hub_eye',state:'hub_gstate'};
 const LISTAS=['conf','tarefas','docs','roupas','casa','atras','discos','inbox','arquivos'];
 const FASES=['Antes de ir','Primeira noite','Primeira semana','Primeiro mês','Conforto','Do seu jeito'];
@@ -377,8 +377,8 @@ TELAS.mudanca=()=>{
   const f=S.casa.filter(x=>x.fase===fase),res=f.filter(x=>x.status!=='falta').length;
   const up=S.casa.filter(x=>x.status==='provisorio');
   const casa=`<div class="chips">${FASES.map((nm,i)=>`<button class="chip ${i===fase?'on':''}" aria-pressed="${i===fase}" data-act="fase" data-id="${i}">${nm}</button>`).join('')}</div><p class="small">${res} de ${f.length} resolvidos nesta fase</p>${prog(res,f.length)}<div class="list">${f.map(liCasa).join('')||'<p class="muted">Nenhum item nesta fase.</p>'}</div><div><button class="btn" data-act="novoCasa">${ico('mais')}Novo item</button></div><p class="note"><b>Provisório</b> é o que foi comprado barato para resolver agora.${up.length?' Lista de upgrades: '+up.map(x=>esc(x.desejada||x.nome)+(x.alvo!=null?` (alvo ${brl(x.alvo)})`:'')).join(', ')+'.':''}</p>`;
-  const atras=`<div class="list">${S.atras.map(x=>`<div class="li"><button class="txt" data-act="edAtras" data-id="${x.id}"><b>${esc(x.nome)}</b><small>${esc([x.local||'sem local anotado',x.nota].filter(Boolean).join(' · '))}</small></button></div>`).join('')||'<p class="muted">Anote o que ficou em Salvador e onde está guardado, como os discos.</p>'}</div><div><button class="btn" data-act="novoAtras">${ico('mais')}Anotar</button></div>`;
-  return`<div class="head"><div><h1>Mudança</h1><p class="sub">Salvador → ${esc(conf('cidade','cidade nova'))}</p></div><div class="row"><span class="pill p">${textoVoo()}</span><button class="btn" data-act="cidade">Editar cidade</button></div></div>
+  const atras=`<div class="list">${S.atras.map(x=>`<div class="li"><button class="txt" data-act="edAtras" data-id="${x.id}"><b>${esc(x.nome)}</b><small>${esc([x.local||'sem local anotado',x.nota].filter(Boolean).join(' · '))}</small></button></div>`).join('')||`<p class="muted">Anote o que ficou em ${esc(conf('origem','Salvador'))} e onde está guardado, como os discos.</p>`}</div><div><button class="btn" data-act="novoAtras">${ico('mais')}Anotar</button></div>`;
+  return`<div class="head"><div><h1>Mudança</h1><p class="sub">${esc(conf('origem','Salvador'))} → ${esc(conf('cidade','cidade nova'))}</p></div><div class="row"><span class="pill p">${textoVoo()}</span><button class="btn" data-act="cidade">Editar cidades</button></div></div>
   <div class="kpis"><div class="kpi"><span>Orçamento planejado</span><b>${brl(o.planejado)}</b><small>estimativas e temporada</small></div><div class="kpi"><span>Já gasto</span><b>${brl(o.gasto)}</b><small>valores pagos</small></div><div class="kpi"><span>Falta gastar</span><b>${brl(o.falta)}</b><small>estimativa do que falta</small></div><div class="kpi"><span>Dias até o voo</span><b>${n==null||n<0?'—':n}</b><small>${l.voo?dBR(l.voo):'defina a data'}</small></div></div>
   ${secao('linha','Linha do tempo',l.voo?'voo em '+dBR(l.voo):'sem datas',linhaH)}
   ${secao('posse','Posse',resumoT('posse'),'<p class="small">Exames e documentos exigidos. A lista real sai da convocação.</p>'+listaTarefas('posse'))}
@@ -424,9 +424,9 @@ Object.assign(ACOES,{
   fase:i=>{fase=+i;render()}, novoCasa:()=>formCasa(novoItemCasa(),true), edCasa:id=>formCasa(achar('casa',id)),
   status:id=>{const x=achar('casa',id),o=Object.keys(ST);x.status=o[(o.indexOf(x.status)+1)%3];salvar()},
   novoAtras:()=>formAtras({id:uid(),nome:'',local:'',nota:''},true), edAtras:id=>formAtras(achar('atras',id)),
-  cidade:()=>editar({titulo:'Cidade nova',obj:{cidade:conf('cidade','')},campos:[['cidade','Nome da cidade']],onSalvar:o=>setConf('cidade',o.cidade||'cidade nova')}),
+  cidade:()=>editar({titulo:'Cidades',obj:{origem:conf('origem','Salvador'),cidade:conf('cidade','')},campos:[['origem','Cidade onde estou'],['cidade','Cidade para onde vou']],onSalvar:o=>{setConf('origem',o.origem||'cidade atual');setConf('cidade',o.cidade||'cidade nova')}}),
   arquivar:()=>{if(!confirm('Guardar uma cópia desta mudança no arquivo e recomeçar a lista como modelo? Itens ficam, marcações, datas e valores pagos são zerados.'))return;
-    const copia=JSON.parse(JSON.stringify({tarefas:S.tarefas,docs:S.docs,roupas:S.roupas,casa:S.casa,atras:S.atras,linha:linha(),cidade:conf('cidade','')}));
+    const copia=JSON.parse(JSON.stringify({tarefas:S.tarefas,docs:S.docs,roupas:S.roupas,casa:S.casa,atras:S.atras,linha:linha(),origem:conf('origem','Salvador'),cidade:conf('cidade','')}));
     S.arquivos.push({id:uid(),quando:hoje(),dados:copia});
     S.tarefas.forEach(x=>{x.feito=false;x.prazo='';x.anexo=null});S.docs.forEach(x=>x.prazo='');
     [...S.casa,...S.roupas].forEach(x=>{x.status='falta';x.pago=null;x.prazo=''});setConf('linha',{});setConf('cidade','cidade nova');salvar();toast('Mudança arquivada.')}
